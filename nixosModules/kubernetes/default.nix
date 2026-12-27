@@ -163,6 +163,11 @@ in
           # Remove images no pod has used for a week instead of keeping every
           # old version until the disk is 85% full (bealv workers: ~33 GB).
           imageMaximumGCAge = "168h";
+          # Start removing unused images at 70% (default 85%, the same point as
+          # the imagefs eviction below): a week of upgrades left the mgmt hosts
+          # at 75%, without room for a NixOS update (~3 GB) before eviction.
+          imageGCHighThresholdPercent = 70;
+          imageGCLowThresholdPercent = 60;
           # Pull images in parallel: with serialized pulls a fresh node waited
           # 5-10 min for its ~60 images although each took 2-30 s (bealv,
           # 2026-10-03). Overrides kubeadm's config.yaml on every node.
@@ -176,6 +181,11 @@ in
     # kubelet systemd unit is heavily inspired by official image-builder unit
     systemd = {
       services = {
+        # Containers inherit containerd's limits, and the NixOS unit keeps the
+        # default soft limit of 1024 open files: on RPCU a reconnect storm after
+        # a node outage used them up and crash-looped every Ceph mon
+        # (hephaestus, 2026-07-03). Upstream's unit ships "infinity".
+        containerd.serviceConfig.LimitNOFILE = 1048576;
         cloud-final = {
           path = [
             "${kubeadm-bin}"
@@ -194,6 +204,7 @@ in
           enable = true;
           path = [
             "${kubeadm-bin}"
+            "${kubelet-bin}"
             pkgs.jq
           ];
           wantedBy = [ "multi-user.target" ];
