@@ -23,11 +23,11 @@
         "owner": "nix-community",
         "repo": "home-manager"
       },
-      "branch": "master",
+      "branch": "release-26.05",
       "submodules": false,
-      "revision": "1a95e2efb477959b70b4a14c51035975c0481df6",
-      "url": "https://github.com/nix-community/home-manager/archive/1a95e2efb477959b70b4a14c51035975c0481df6.tar.gz",
-      "hash": "sha256-/p37CB5n6Wpw250b0Lq0CYwNq2D8uGKzDoBulyLcQqA="
+      "revision": "8427ce843886296bcba163ed3c6ed4368a676362",
+      "url": "https://github.com/nix-community/home-manager/archive/8427ce843886296bcba163ed3c6ed4368a676362.tar.gz",
+      "hash": "sha256-x/SIRUpSU0EhjeubHPUexVVUCHiPXn2sgLF+W106x8M="
     },
     "nixbook": {
       "type": "Git",
@@ -38,9 +38,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "00b5bb030298c567896787dd9d68fa9013dbeac7",
-      "url": "https://github.com/didactiklabs/nixbook/archive/00b5bb030298c567896787dd9d68fa9013dbeac7.tar.gz",
-      "hash": "sha256-lZl9yVG0vmUb/6BwO95MGbn9DNVdmU98da6wilCVrS8="
+      "revision": "2f67a0c2cbd7c43278a8f73e85c992f2f26bd76d",
+      "url": "https://github.com/didactiklabs/nixbook/archive/2f67a0c2cbd7c43278a8f73e85c992f2f26bd76d.tar.gz",
+      "hash": "sha256-AVHbHiFkVM1Ytto5KwML5q8uFZpnJv5b3E6lkF9qP6U="
     },
     "nixpkgs": {
       "type": "Git",
@@ -49,11 +49,11 @@
         "owner": "NixOS",
         "repo": "nixpkgs"
       },
-      "branch": "nixos-unstable",
+      "branch": "nixos-26.05",
       "submodules": false,
-      "revision": "64c08a7ca051951c8eae34e3e3cb1e202fe36786",
-      "url": "https://github.com/NixOS/nixpkgs/archive/64c08a7ca051951c8eae34e3e3cb1e202fe36786.tar.gz",
-      "hash": "sha256-tpyBcxPpcQb8ukyNF7DoCwfSY3VPsxHoYwj00Cayv5o="
+      "revision": "90465a9eff07498f9617c2a97f2a048a421ea0e7",
+      "url": "https://github.com/NixOS/nixpkgs/archive/90465a9eff07498f9617c2a97f2a048a421ea0e7.tar.gz",
+      "hash": "sha256-A6OQcR0uixYqRPYj4NhukmyBaryzfQWWkq9LRHEUMyI="
     },
     "nixpkgs-k8s-1.35.3": {
       "type": "Git",
@@ -168,11 +168,18 @@
       "frozen": true
     },
     "nixpkgs-unstable": {
-      "type": "Channel",
-      "name": "nixos-unstable",
-      "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1152056.08188e722768/nixexprs.tar.xz",
-      "hash": "sha256-ImXzMF0uU8QIoXfKlrcpfTsa22ICVBPxGHyh2TgRhAQ="
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "nixpkgs"
+      },
+      "branch": "nixos-unstable",
+      "submodules": false,
+      "revision": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "url": "https://github.com/NixOS/nixpkgs/archive/cdaea047fcab9e534ffff5011e32872ec500665d.tar.gz",
+      "hash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU="
     }
   },
-  "version": 7
+  "version": 8
 }
