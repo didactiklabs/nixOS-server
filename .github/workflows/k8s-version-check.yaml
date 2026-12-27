@@ -47,6 +47,7 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
+      # Only cache.nixos.org: s3.didactiklabs.io times out from GitHub's runners.
       - name: Install Nix
         if: steps.check-pin.outputs.exists == 'false'
         uses: cachix/install-nix-action@v27
@@ -54,8 +55,6 @@ jobs:
           nix_path: nixpkgs=flake:nixpkgs
           extra_nix_config: |
             fallback = true
-            trusted-public-keys = didactiklabs-nixcache:PxLKN0+ZkP07M8g8/B6xbP6A4MYpqQg6LH7V3muiy/0= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
-            substituters = https://s3.didactiklabs.io/nix-cache https://cache.nixos.org/
       - name: Add Kubernetes pin
         if: steps.check-pin.outputs.exists == 'false'
         run: |
