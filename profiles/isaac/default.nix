@@ -103,6 +103,7 @@ in
         inherit nodeRuntimes;
         serviceOverrides = {
           Restart = lib.mkForce "always";
+          RestartSec = 30;
           # OOMPolicy = "continue";
         };
       };
@@ -116,6 +117,7 @@ in
         inherit nodeRuntimes;
         serviceOverrides = {
           Restart = lib.mkForce "always";
+          RestartSec = 30;
           # OOMPolicy = "continue";
         };
       };
@@ -130,6 +132,7 @@ in
         inherit nodeRuntimes;
         serviceOverrides = {
           Restart = lib.mkForce "always";
+          RestartSec = 30;
           # OOMPolicy = "continue";
         };
       };
@@ -165,6 +168,9 @@ in
       ];
     };
   };
+  # The runners write a log per start and per job and keep them for good: they
+  # filled /var (20 GB) in December 2026, which stopped every CI job.
+  systemd.tmpfiles.rules = [ "e /var/lib/github-runner/*/_diag - - - 3d" ];
   networking.useDHCP = lib.mkDefault true;
   # RPCU OpenStack endpoints: every *.rpcu.vpn name is the kgateway LB
   # (argus infrastructure/kgateway/gateway.yaml), reached over netbird-rpcu
