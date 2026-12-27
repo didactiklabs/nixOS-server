@@ -14,7 +14,8 @@ let
     echo applying revision: "$(${pkgs.git}/bin/git ls-remote ${cfg.repositoryUrl} refs/heads/${cfg.repositoryBranch} | awk '{print $1}')"...
 
     echo Running ginx...
-    # Fresh Nix cache: see applyScript.
+    # Fresh Nix cache, no automatic GC: see applyScript.
+    export NIX_CONFIG="min-free = 0"
     XDG_CACHE_HOME="$(mktemp -d)"
     export XDG_CACHE_HOME
     trap 'rm -rf "$XDG_CACHE_HOME"' EXIT
@@ -30,6 +31,9 @@ let
   # not GC roots, and after the nightly GC, Lix's fetcher cache still pointed
   # at the deleted path ("path '...-source' is not valid", every evaluation
   # failed on kazuma on 2026-10-03). With no cache it just fetches them again.
+  # min-free = 0 turns Nix's automatic GC off for the run: with less than
+  # 10 GiB free (base.nix) it started during the evaluation and deleted those
+  # same sources, so darkness and megumin could not update on 2026-12-27.
   applyScript = pkgs.writeShellScript "ginx-apply" ''
     set -euo pipefail
     sleep ${toString cfg.applyDelay}
@@ -37,6 +41,7 @@ let
       --unit=ginx-apply --working-directory="$PWD" \
       --setenv=PATH="$PATH" --setenv=HOME=/root \
       -p RuntimeDirectory=ginx-apply --setenv=XDG_CACHE_HOME=/run/ginx-apply \
+      --setenv=NIX_CONFIG="min-free = 0" \
       -p MemoryHigh=2G -p MemoryMax=4G -p CPUWeight=20 -p IOWeight=20 \
       -- colmena apply-local
   '';
