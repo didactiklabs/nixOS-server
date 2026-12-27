@@ -49,7 +49,7 @@ This is a NixOS infrastructure-as-code repository managing a multi-node Kubernet
 - **NixOS** with **Lix** (Nix implementation)
 - **Colmena** for multi-host deployment
 - **npins** for dependency pinning
-- **Kubernetes** (v1.35.3) with **kubeadm**, **kubelet**, **containerd**
+- **Kubernetes** (version per host in its profile) with **kubeadm**, **kubelet**, **containerd**
 - **Cilium** (CNI)
 - **HAProxy** for API server load balancing
 - **Disko** for declarative disk partitioning
@@ -77,9 +77,9 @@ colmena apply --on @tag           # Deploy to hosts matching tag
 colmena apply --on hostname       # Deploy to specific host
 ```
 
-Hosts also pull `main` themselves through **ginx** (`nixosModules/ginx.nix`): on a new revision each host waits `customNixOSModules.ginx.applyDelay` seconds, then evaluates and switches in a transient `ginx-apply` unit (MemoryHigh 2G / MemoryMax 4G, low CPU/IO weight; nix-daemon has the same caps). Hosts of one cluster have different delays (kazuma 0 / darkness 600 / megumin 1200; frieren 0 / gojo 600 / ippo 1200 / vi 1800) so they never evaluate or switch together: on 2026-10-02 the three mgmt control planes evaluating at once (10 GB RAM, no kubelet reservation) made megumin thrash, its etcd stalled and it went NotReady for 4 min. `ginx.service` has `restartIfChanged = false`, so changes to the ginx unit itself only apply after a ginx restart or reboot. Don't merge host changes together with cluster (flux-mgmt) changes.
+Hosts also pull `main` themselves through **ginx** (`nixosModules/ginx.nix`): on a new revision each host waits `customNixOSModules.ginx.applyDelay` seconds, then evaluates and switches in a transient `ginx-apply` unit (MemoryHigh 2G / MemoryMax 4G, low CPU/IO weight; nix-daemon has the same caps). Hosts of one cluster have different delays (kazuma 0 / darkness 600 / megumin 1200; frieren 0 / gojo 600 / ippo 1200 / vi 1800) so they never evaluate or switch together: on 2026-10-02 the three mgmt control planes evaluating at once (10 GB RAM, no kubelet reservation) made megumin thrash, its etcd stalled and it went NotReady for 4 min. `ginx.service` has `restartIfChanged = false`, so changes to the ginx unit itself only apply after a ginx restart or reboot. ginx keeps the last revision it applied successfully in `/var/lib/ginx/applied` and retries a failed apply (delay doubling up to 10 min), so a failed revision, or one merged while a host was down, is applied without a new commit; delete that file and restart ginx to force an apply. Don't merge host changes together with cluster (flux-mgmt) changes.
 
-Kubernetes upgrades are automatic: when `version.kubeadm` changes, each host's `kubeadm-upgrade` unit (every 5 min) runs `kubeadm upgrade apply` while the API server reports another version, and the kubelet runs `version.kubelet`. For a **minor** upgrade, change `kubeadm` first on every control plane of the cluster and `kubelet` in a second PR once all API servers report the new version: a kubelet must never be newer than the API server. Check the CNI first (Cilium supports a given Kubernetes minor only from a given Cilium minor; mgmt went 1.18 → 1.20 before Kubernetes 1.36). Pins: `nixpkgs-k8s-<version>` via `add-k8s-pin` (npins 0.4.0 from the pinned nixpkgs; a newer npins rewrites the whole file format).
+Kubernetes upgrades are automatic: when `version.kubeadm` changes, each host's `kubeadm-upgrade` unit (every 5 min) runs `kubeadm upgrade apply` while the API server reports another version, and the kubelet runs `version.kubelet`. For a **minor** upgrade, change `kubeadm` first on every control plane of the cluster and `kubelet` in a second PR once all API servers report the new version: a kubelet must never be newer than the API server. Check the CNI first (Cilium supports a given Kubernetes minor only from a given Cilium minor; mgmt went 1.18 → 1.20 before Kubernetes 1.36). Pins: `nixpkgs-k8s-<version>` via `add-k8s-pin` (npins >= 0.5 from the `nixpkgs-unstable` pin: the lock format is version 8).
 
 Disk: every generation's closure stays on disk until the nightly GC (`--delete-older-than 7d`), so keep host closures lean (kazuma: 6.5 GB → 4.4 GB on 2026-10-03). Users get `homeManagerModules/server.nix` (lean zsh/git) plus nixbook's `sshConfig`/`fastfetchConfig`; don't import nixbook's `zshConfig`/`gitConfig` (they bring devenv→llvm, yazi, gh extensions, difftastic). `overlays/server.nix` swaps nixbook's `fastfetch` for the minimal build (EFL/GUI deps were 1.4 GB); overlays must be listed in hive.nix (colmena's pkgs, used by home-manager) as well as base.nix/default.nix. VM profiles set `hardware.enableAllFirmware = false`. kubelet removes images unused for 7 days (`imageMaximumGCAge`), or sooner once the disk is 70% full (`imageGCHighThresholdPercent`; pods are evicted at 85%). `ginx-apply` and `osupdate` evaluate with an empty Nix cache: after a GC, Lix's fetcher cache pointed at deleted eval-only sources (nixbook, nixpkgs-k8s-*) and every evaluation failed with "path '…-source' is not valid"; if that ever happens on an old generation, `sudo rm -rf /root/.cache/nix` and rerun.
 
@@ -101,6 +101,12 @@ Kubelet reservations (`customNixOSModules.kubernetes.reserved.{system,kube,evict
 - Automated K8s version checking every 6 hours (`k8s-version-check.yaml`)
 - Automated dependency updates (`npins-update.yaml`)
 - Per-host and combined build workflows
+
+## Package versions
+
+`nixpkgs` follows `nixos-26.05` and `home-manager` `release-26.05`, the same as [RPCU/hephaestus](https://github.com/RPCU/hephaestus), which runs them on bare metal: move both repositories to a new NixOS release together, hephaestus first. `nixpkgs-unstable` is only for single packages (npins, isaac's github-runner). GitHub disables scheduled workflows after 60 days without a commit: if pins stop moving, check that `npins update` is still enabled (it was off from July to December 2026).
+
+`check-sbom <profile>` scans a host's system for known vulnerabilities.
 
 ## Coding Conventions
 

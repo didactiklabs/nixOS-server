@@ -34,6 +34,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Per-job Nix fetcher cache
+        # The runners' HOME persists between jobs: once isaac's auto-GC deletes
+        # an eval-only source, a shared cache keeps pointing at the dead path.
+        run: echo "XDG_CACHE_HOME=$RUNNER_TEMP/xdg-cache" >> "$GITHUB_ENV"
       - name: Get Nixpkgs revision for nixfmt
         run: |
           # This should not be a URL, because it would allow PRs to run arbitrary code in CI!

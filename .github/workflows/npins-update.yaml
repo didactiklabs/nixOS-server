@@ -46,7 +46,10 @@ jobs:
             trusted-public-keys = didactiklabs-nixcache:PxLKN0+ZkP07M8g8/B6xbP6A4MYpqQg6LH7V3muiy/0= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
             substituters = https://s3.didactiklabs.io/nix-cache https://cache.nixos.org/
       - name: Update npins
-        run: nix run nixpkgs#npins -- update ${{ matrix.pin }}
+        # From nixpkgs-unstable: the v8 lock format needs npins >= 0.5.
+        run: |
+          NPINS=$(nix-build --no-out-link -E '(import (import ./npins).nixpkgs-unstable { }).npins')
+          "$NPINS/bin/npins" update ${{ matrix.pin }}
       - name: Sync devenv.yaml nixpkgs revision
         if: matrix.pin == 'nixpkgs'
         run: |

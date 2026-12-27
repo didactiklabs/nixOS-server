@@ -62,9 +62,8 @@ jobs:
           PIN_NAME="${{ steps.check-pin.outputs.pin_name }}"
           NIXPKGS_REV="${{ steps.check-pin.outputs.nixpkgs_rev }}"
 
-          # npins from the pinned nixpkgs (0.4.0): a newer npins refuses the
-          # v7 sources.json ("Version 7 is too old").
-          NPINS=$(nix-build --no-out-link -E '(import (import ./npins).nixpkgs { }).npins')
+          # From nixpkgs-unstable: the v8 lock format needs npins >= 0.5.
+          NPINS=$(nix-build --no-out-link -E '(import (import ./npins).nixpkgs-unstable { }).npins')
           "$NPINS/bin/npins" add github NixOS nixpkgs \
             --name "$PIN_NAME" \
             --branch "master" --frozen \

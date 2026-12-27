@@ -1,20 +1,25 @@
 let
   sources = import ./npins;
-  # npins from the pinned nixpkgs (0.4.0): a newer npins refuses the v7
-  # sources.json ("Version 7 is too old") and `upgrade` rewrites the whole file.
-  npins = (import sources.nixpkgs { }).npins;
 in
 {
   pkgs,
   lib,
   ...
 }:
+let
+  # The lock format is version 8, which needs npins >= 0.5: nixos-26.05 still
+  # has 0.4.1, so take it from the nixpkgs-unstable pin (as hephaestus does).
+  npins = (import sources.nixpkgs-unstable { localSystem = pkgs.stdenv.hostPlatform.system; }).npins;
+in
 {
   imports = [ "${sources.nixbook}/devenvModules/devenv.nix" ];
 
   packages = [
     pkgs.qemu
     pkgs.docker
+    pkgs.colmena
+    pkgs.grype
+    pkgs.sbomnix
     npins
   ];
 
@@ -38,6 +43,19 @@ in
       mkdir -p output
       chmod +w output -R
       $(nix-build default.nix -A ociQcow2 --argstr profile $1) > output/$1-qcow2-oci.tar
+    '';
+    check-sbom.description = "Scan a host's system for known vulnerabilities (sbomnix + grype)";
+    check-sbom.exec = ''
+      set -euo pipefail
+      # check-sbom <profile>...  (default: every profile)
+      for profile in "''${@:-$(ls profiles/)}"; do
+        for p in $profile; do
+          echo "=== $p ==="
+          toplevel=$(nix-build default.nix -A nixosSystem.config.system.build.toplevel --argstr profile "$p" --no-out-link)
+          sbomnix "$toplevel" --cdx "/tmp/sbom-$p.json" >/dev/null
+          grype "sbom:/tmp/sbom-$p.json"
+        done
+      done
     '';
     show-k8s-pins.description = "Display already available Kubernetes nixpkgs pins via npins";
     show-k8s-pins.exec = ''
