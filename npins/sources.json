@@ -51,9 +51,9 @@
       },
       "branch": "nixos-26.05",
       "submodules": false,
-      "revision": "90465a9eff07498f9617c2a97f2a048a421ea0e7",
-      "url": "https://github.com/NixOS/nixpkgs/archive/90465a9eff07498f9617c2a97f2a048a421ea0e7.tar.gz",
-      "hash": "sha256-A6OQcR0uixYqRPYj4NhukmyBaryzfQWWkq9LRHEUMyI="
+      "revision": "2709090f5307336e6701fbf51eec560a40a57d48",
+      "url": "https://github.com/NixOS/nixpkgs/archive/2709090f5307336e6701fbf51eec560a40a57d48.tar.gz",
+      "hash": "sha256-yROVPYA9/O/afSZxRvUwoVo8T8ViKDaATkDDCqbNw0Q="
     },
     "nixpkgs-k8s-1.35.3": {
       "type": "Git",
